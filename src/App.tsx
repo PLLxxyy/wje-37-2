@@ -1,12 +1,16 @@
+import { useState } from 'react';
 import MetricCards from './components/MetricCards';
 import TrafficChart from './components/TrafficChart';
 import SourceChart from './components/SourceChart';
 import PageRank from './components/PageRank';
 import DeviceChart from './components/DeviceChart';
+import DateRangePicker, { getInitialDateRange } from './components/DateRangePicker';
 import { useTrafficData } from './hooks/useTrafficData';
 import { BarChart3 } from 'lucide-react';
+import type { DateRange } from './types';
 
 export default function App() {
+  const [dateRange, setDateRange] = useState<DateRange>(getInitialDateRange());
   const {
     onlineUsers,
     totalVisits,
@@ -16,7 +20,7 @@ export default function App() {
     sources,
     pages,
     devices,
-  } = useTrafficData();
+  } = useTrafficData(dateRange);
 
   return (
     <div className="w-screen h-screen bg-dashboard-bg text-slate-100 flex flex-col p-4 gap-4 overflow-hidden">
@@ -26,7 +30,10 @@ export default function App() {
           <BarChart3 className="text-blue-400" size={26} />
           <h1 className="text-xl font-bold tracking-wide">网站访问流量看板</h1>
         </div>
-        <div className="text-xs text-slate-500">数据每 5 秒自动刷新</div>
+        <div className="flex items-center gap-4">
+          <DateRangePicker value={dateRange} onChange={setDateRange} />
+          <div className="text-xs text-slate-500">数据每 5 秒自动刷新</div>
+        </div>
       </div>
 
       {/* Metric Cards */}
@@ -36,6 +43,7 @@ export default function App() {
           totalVisits={totalVisits}
           avgDuration={avgDuration}
           bounceRate={bounceRate}
+          dateRange={dateRange}
         />
       </div>
 

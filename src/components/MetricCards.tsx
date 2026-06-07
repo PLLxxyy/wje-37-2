@@ -1,17 +1,51 @@
 import { Users, Eye, Clock, TrendingDown } from 'lucide-react';
 import { formatNumber } from '../utils/helpers';
+import type { DateRange } from '../types';
 
 interface Props {
   onlineUsers: number;
   totalVisits: number;
   avgDuration: string;
   bounceRate: number;
+  dateRange: DateRange;
 }
 
-export default function MetricCards({ onlineUsers, totalVisits, avgDuration, bounceRate }: Props) {
+function getVisitsLabel(dateRange: DateRange): string {
+  switch (dateRange.preset) {
+    case 'today':
+      return '今日总访问';
+    case 'yesterday':
+      return '昨日总访问';
+    case '7days':
+      return '7天总访问';
+    case '30days':
+      return '30天总访问';
+    case 'custom':
+    default:
+      return '周期总访问';
+  }
+}
+
+function getCompareLabel(dateRange: DateRange): string {
+  switch (dateRange.preset) {
+    case 'today':
+      return '较昨日';
+    case 'yesterday':
+      return '较前日';
+    case '7days':
+    case '30days':
+    case 'custom':
+    default:
+      return '较上期';
+  }
+}
+
+export default function MetricCards({ onlineUsers, totalVisits, avgDuration, bounceRate, dateRange }: Props) {
+  const visitsLabel = getVisitsLabel(dateRange);
+  const compareLabel = getCompareLabel(dateRange);
   const cards = [
     { label: '当前在线', value: formatNumber(onlineUsers), unit: '人', change: 2.4, icon: Users, color: 'text-blue-400' },
-    { label: '今日总访问', value: formatNumber(totalVisits), unit: '次', change: 5.1, icon: Eye, color: 'text-emerald-400' },
+    { label: visitsLabel, value: formatNumber(totalVisits), unit: '次', change: 5.1, icon: Eye, color: 'text-emerald-400' },
     { label: '平均停留', value: avgDuration, unit: '', change: -1.2, icon: Clock, color: 'text-amber-400' },
     { label: '跳出率', value: `${bounceRate.toFixed(1)}`, unit: '%', change: -0.8, icon: TrendingDown, color: 'text-rose-400' },
   ];
@@ -33,7 +67,7 @@ export default function MetricCards({ onlineUsers, totalVisits, avgDuration, bou
               <span className="text-sm text-slate-400">{card.unit}</span>
             </div>
             <div className={`text-xs mt-1 ${changeColor}`}>
-              {changeSign}{card.change}% 较昨日
+              {changeSign}{card.change}% {compareLabel}
             </div>
           </div>
         );

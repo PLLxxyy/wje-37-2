@@ -31,3 +31,12 @@ export interface DeviceData {
   name: string;
   value: number;
 }
+
+export type DateRangePreset = 'today' | 'yesterday' | '7days' | '30days' | 'custom';
+
+export interface DateRange {
+  preset: DateRangePreset;
+  startDate: string;
+  endDate: string;
+  label: string;
+}
